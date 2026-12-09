@@ -167,7 +167,10 @@ dialog h2 { margin: 0 0 4px; font-size: 19px; }
   if (hm) {
     token = hm[1];
     try { localStorage.setItem('oya_token', token); } catch (e) {}
-    history.replaceState(null, '', location.pathname + location.search);
+  } else if (token) {
+    // 合言葉をURLに残す。ブックマークやホーム画面のアイコンにも入り、
+    // スマホの保存データが消えても(iPhoneは7日ほどで消えることがある)開ける
+    history.replaceState(null, '', location.pathname + location.search + '#t=' + token);
   }
 
   const S = { me: null, names: {}, events: [], lineLinked: false, month: new Date(), sel: ymd(new Date()), busy: false };
@@ -186,7 +189,8 @@ dialog h2 { margin: 0 0 4px; font-size: 19px; }
     return data;
   }
   function invalid() {
-    document.body.innerHTML = '<div class="full"><div><h2>このリンクでは開けません</h2><p>LINEに届いたリンク、または最初に教えてもらったリンクからもう一度開いてください。</p></div></div>';
+    try { localStorage.removeItem('oya_token'); } catch (e) {}
+    document.body.innerHTML = '<div class="full"><div><h2>このリンクでは開けません</h2><p>LINEのトークを開いて、いちばん新しい通知の中のリンクをタップしてください。</p><p>開けたら、その画面をブックマーク(またはホーム画面に追加)し直すと、次からそこで開けます。</p></div></div>';
   }
 
   async function refresh() {
